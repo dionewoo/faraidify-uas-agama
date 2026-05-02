@@ -1,565 +1,1607 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Faraidify | Edukasi & Kalkulator Waris</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Scripts for DOCX generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.37.11/docxtemplater.js"></script>
+    <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
+    <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip-utils.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #042f24; color: #f8fafc; overflow-x: hidden; }
-        .font-serif { font-family: 'Playfair Display', serif; }
-        .glass-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.1); }
-        .gold-grad { background: linear-gradient(135deg, #b48e56 0%, #d4af37 100%); }
-        .gold-text { color: #d4af37; }
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .heir-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .hijab-active { opacity: 0.2; pointer-events: none; filter: grayscale(1); transform: scale(0.98); }
-        .nav-active { color: #d4af37; border-top: 3px solid #d4af37; background: linear-gradient(to top, rgba(180, 142, 86, 0.1), transparent); }
-        .accordion-content { transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out; max-height: 0; opacity: 0; overflow: hidden; }
-        .accordion-content.open { max-height: 500px; opacity: 1; }
+        :root {
+            --bg-color: #02120d;
+            --surface-color: rgba(255, 255, 255, 0.03);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --surface-hover: rgba(255, 255, 255, 0.06);
+            --gold-primary: #d4af37;
+            --gold-secondary: #b48e56;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+            --success: #10b981;
+            --font-sans: 'Inter', sans-serif;
+            --font-serif: 'Playfair Display', serif;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 1rem 8rem 1rem;
+            position: relative;
+        }
+
+        /* Ambient Glow Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -20%;
+            left: -10%;
+            width: 70vw;
+            height: 70vw;
+            background: radial-gradient(circle, rgba(180, 142, 86, 0.12) 0%, transparent 60%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -20%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 60%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            position: relative;
+        }
+
+        /* Typography */
+        h1,
+        h2,
+        h3 {
+            font-family: var(--font-serif);
+            font-weight: 600;
+        }
+
+        .text-gold {
+            background: linear-gradient(135deg, var(--gold-secondary) 0%, var(--gold-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--gold-secondary);
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--surface-color);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--surface-border);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out;
+            margin-bottom: 2rem;
+        }
+
+        /* Progress Steps */
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem;
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .step-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            transition: var(--transition);
+        }
+
+        .step-circle {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+            background: var(--surface-hover);
+            border: 1px solid var(--surface-border);
+            color: var(--text-muted);
+            transition: var(--transition);
+            margin-bottom: 0.75rem;
+        }
+
+        .step-item.active .step-circle {
+            background: linear-gradient(135deg, var(--gold-secondary) 0%, var(--gold-primary) 100%);
+            color: #000;
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .step-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .step-item.active .step-label {
+            color: var(--gold-primary);
+        }
+
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background: var(--surface-border);
+            margin: 0 1rem;
+            transform: translateY(-15px);
+            transition: var(--transition);
+        }
+
+        .step-line.active {
+            background: linear-gradient(90deg, var(--gold-secondary), var(--surface-border));
+        }
+
+        /* Form Content */
+        .card-content {
+            padding: 2rem;
+        }
+
+        .step-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--gold-primary);
+        }
+
+        .section-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        /* Input Group */
+        .input-group {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--surface-border);
+            border-radius: 1rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .input-group:focus-within {
+            border-color: rgba(212, 175, 55, 0.5);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--gold-secondary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .currency {
+            color: var(--text-muted);
+            margin-right: 0.75rem;
+            font-weight: 500;
+        }
+
+        .input-control {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-main);
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: var(--font-sans);
+        }
+
+        .input-control::placeholder {
+            color: var(--surface-border);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .grid-2 .input-control {
+            font-size: 1.125rem;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 1.25rem;
+            border-radius: 1rem;
+            border: none;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            transition: var(--transition);
+            font-family: var(--font-sans);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold-secondary) 0%, var(--gold-primary) 100%);
+            color: #02120d;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--surface-border);
+            color: var(--text-muted);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-hover);
+            color: var(--text-main);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--gold-secondary);
+            color: var(--gold-secondary);
+        }
+
+        .btn-outline:hover {
+            background: rgba(180, 142, 86, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        /* Heirs List */
+        .heirs-container {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .heirs-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .heirs-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .heirs-container::-webkit-scrollbar-thumb {
+            background: var(--surface-border);
+            border-radius: 10px;
+        }
+
+        .heir-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--surface-border);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .heir-card:hover {
+            background: var(--surface-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .heir-card.hijab-active {
+            opacity: 0.3;
+            filter: grayscale(1);
+            transform: scale(0.98);
+            pointer-events: none;
+        }
+
+        .heir-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .checkbox {
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 1px solid var(--surface-border);
+            border-radius: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .checkbox-inner {
+            width: 0.6rem;
+            height: 0.6rem;
+            background: var(--gold-primary);
+            border-radius: 1px;
+            transform: scale(0);
+            transition: var(--transition);
+        }
+
+        .heir-card.selected .checkbox {
+            border-color: var(--gold-primary);
+        }
+
+        .heir-card.selected .checkbox-inner {
+            transform: scale(1);
+        }
+
+        .heir-name {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .heir-group {
+            font-size: 0.6rem;
+            color: var(--gold-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .qty-control {
+            display: none;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface-border);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .heir-card.selected .qty-control {
+            display: flex;
+        }
+
+        .qty-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .qty-btn:hover {
+            color: var(--gold-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .qty-val {
+            min-width: 2rem;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        /* Results / Report */
+        .tirkah-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .tirkah-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .tirkah-val {
+            font-size: 2rem;
+            font-family: var(--font-serif);
+            color: var(--gold-primary);
+            font-weight: 700;
+        }
+
+        .kpk-val {
+            font-size: 0.7rem;
+            color: var(--gold-secondary);
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .report-item {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition: var(--transition);
+        }
+
+        .report-item:hover {
+            background: var(--surface-hover);
+        }
+
+        .report-info {
+            flex: 1;
+            padding-right: 1rem;
+        }
+
+        .report-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-gold {
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--gold-primary);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .badge-red {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .report-reason {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            font-style: italic;
+        }
+
+        .report-value {
+            text-align: right;
+            min-width: 120px;
+        }
+
+        .val-main {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .val-main.gold {
+            color: var(--gold-primary);
+        }
+
+        .val-main.red {
+            color: var(--danger);
+        }
+
+        .val-sub {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(2, 18, 13, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--surface-border);
+            z-index: 50;
+            display: flex;
+            justify-content: center;
+        }
+
+        .nav-inner {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+        }
+
+        .nav-item {
+            flex: 1;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-item.active {
+            color: var(--gold-primary);
+            background: linear-gradient(to top, rgba(212, 175, 55, 0.1), transparent);
+            border-top: 2px solid var(--gold-primary);
+        }
+
+        .nav-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* Views */
+        #view-module {
+            display: none;
+        }
+
+        #view-calculator.active {
+            display: block;
+        }
+
+        /* Accordion for Module */
+        .accordion {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--surface-border);
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .accordion-header {
+            width: 100%;
+            padding: 1.25rem;
+            background: transparent;
+            border: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .accordion-header:hover {
+            background: var(--surface-hover);
+        }
+
+        .chevron {
+            transition: transform 0.3s ease;
+        }
+
+        .accordion.open .chevron {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            background: rgba(0, 0, 0, 0.3);
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+
+        .accordion.open .accordion-content {
+            max-height: 1000px;
+            padding: 0 1.25rem 1.25rem 1.25rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+            padding: 1rem;
+            border-radius: 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
     </style>
 </head>
-<body class="min-h-screen pt-6 pb-24 px-4 flex justify-center">
 
-    <div class="w-full max-w-md md:max-w-2xl lg:max-w-3xl relative">
-        <header class="text-center mb-6">
-            <h1 class="text-3xl md:text-4xl font-serif gold-text drop-shadow-md mb-1">FARAIDIFY</h1>
-            <p class="text-emerald-200/70 text-[10px] md:text-xs tracking-widest uppercase font-semibold">Kalkulator Faraid & Modul Edukasi</p>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="text-gold">FARAIDIFY</h1>
+            <p>Kalkulator Faraid & Modul Edukasi</p>
         </header>
 
-        <div id="view-calculator" class="glass-card rounded-[2rem] shadow-2xl overflow-hidden pb-6 animate-fade-in block">
-            <div class="flex justify-between items-center px-8 pt-8 pb-6 border-b border-white/5">
-                <div id="nav-1" class="flex flex-col items-center"><div class="w-8 h-8 rounded-full gold-grad flex items-center justify-center font-bold text-emerald-950 text-xs shadow-lg shadow-yellow-900/20">1</div><span class="text-[9px] mt-2 gold-text font-bold tracking-widest">HARTA</span></div>
-                <div class="flex-1 h-[1px] bg-white/10 mx-2 -mt-4"></div>
-                <div id="nav-2" class="flex flex-col items-center opacity-40"><div class="w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center font-bold text-xs">2</div><span class="text-[9px] mt-2 tracking-widest">WARIS</span></div>
-                <div class="flex-1 h-[1px] bg-white/10 mx-2 -mt-4"></div>
-                <div id="nav-3" class="flex flex-col items-center opacity-40"><div class="w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center font-bold text-xs">3</div><span class="text-[9px] mt-2 tracking-widest">HASIL</span></div>
-            </div>
-
-            <div class="p-6 md:p-8">
-                <div id="step-1" class="space-y-4">
-                    <h2 class="text-xl font-serif gold-text mb-4">Takhrijul Huquq</h2>
-                    <div class="bg-black/20 p-4 rounded-2xl border border-white/5 focus-within:border-[#b48e56]/50 transition-colors">
-                        <label class="text-[10px] text-emerald-200/70 uppercase font-bold tracking-widest">Harta Peninggalan</label>
-                        <div class="flex items-center mt-1">
-                            <span class="text-gray-400 mr-2">Rp</span>
-                            <input type="number" id="bruto" oninput="validate()" placeholder="0" class="w-full bg-transparent text-2xl font-bold outline-none text-white placeholder-gray-600">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-black/20 p-3 rounded-2xl border border-white/5 focus-within:border-[#b48e56]/50 transition-colors">
-                            <label class="text-[9px] text-emerald-200/70 uppercase font-bold">Biaya Jenazah</label>
-                            <input type="number" id="jenazah" oninput="validate()" placeholder="0" class="w-full bg-transparent mt-1 text-base font-bold outline-none text-white placeholder-gray-600">
-                        </div>
-                        <div class="bg-black/20 p-3 rounded-2xl border border-white/5 focus-within:border-[#b48e56]/50 transition-colors">
-                            <label class="text-[9px] text-emerald-200/70 uppercase font-bold">Hutang</label>
-                            <input type="number" id="hutang" oninput="validate()" placeholder="0" class="w-full bg-transparent mt-1 text-base font-bold outline-none text-white placeholder-gray-600">
-                        </div>
-                    </div>
-                    <div class="bg-black/20 p-4 rounded-2xl border border-white/5 focus-within:border-[#b48e56]/50 transition-colors">
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="text-[10px] text-emerald-200/70 uppercase font-bold tracking-widest">Wasiat</label>
-                            <span id="limit-wasiat" class="text-[9px] text-yellow-500 font-medium">Min: Rp 0</span>
-                        </div>
-                        <div class="flex items-center">
-                            <span class="text-gray-400 mr-2">Rp</span>
-                            <input type="number" id="wasiat" oninput="validate()" placeholder="0" class="w-full bg-transparent text-xl font-bold outline-none text-white placeholder-gray-600">
-                        </div>
-                    </div>
-                    <button onclick="goTo(2)" class="w-full mt-6 gold-grad py-4 rounded-xl text-emerald-950 font-bold text-xs tracking-widest uppercase hover:shadow-[0_0_15px_rgba(180,142,86,0.4)] transition-all">Pilih Ahli Waris</button>
+        <!-- CALCULATOR VIEW -->
+        <div id="view-calculator" class="glass-card active">
+            <div class="progress-container">
+                <div class="step-item active" id="nav-1">
+                    <div class="step-circle">1</div>
+                    <span class="step-label">Harta</span>
                 </div>
-
-                <div id="step-2" class="hidden">
-                    <h2 class="text-xl font-serif gold-text mb-1">Identifikasi Ahli Waris</h2>
-                    <p class="text-[10px] text-gray-400 mb-4 leading-relaxed">Centang dan atur jumlah. Filter Hijab Hirman aktif. Kerabat yang terhalang otomatis redup namun <strong class="text-red-400">tetap dicatat</strong> untuk laporan akhir.</p>
-                    <div class="h-[380px] md:h-[400px] overflow-y-auto scrollbar-hide space-y-2 pb-4" id="heirs-container"></div>
-                    <div class="flex gap-3 mt-4 pt-4 border-t border-white/10">
-                        <button onclick="goTo(1)" class="w-1/3 bg-white/5 border border-white/10 py-4 rounded-xl font-bold text-[10px] md:text-xs tracking-widest uppercase hover:bg-white/10 transition-all text-gray-300">Kembali</button>
-                        <button onclick="calculateEngine()" class="w-2/3 gold-grad py-4 rounded-xl text-emerald-950 font-bold text-[10px] md:text-xs tracking-widest uppercase hover:opacity-90 transition-all shadow-lg shadow-yellow-900/20">Audit & Kalkulasi</button>
-                    </div>
+                <div class="step-line" id="line-1"></div>
+                <div class="step-item" id="nav-2">
+                    <div class="step-circle">2</div>
+                    <span class="step-label">Waris</span>
                 </div>
-
-                <div id="step-3" class="hidden">
-                    <h2 class="text-2xl font-serif gold-text text-center mb-6">Laporan & Keputusan Syar'i</h2>
-                    <div id="report-box" class="space-y-3"></div>
-                    <div class="mt-6 pt-5 border-t border-white/10">
-                        <p class="text-[10px] text-gray-400 leading-relaxed text-justify italic">
-                            *Sistem melaporkan SELURUH ahli waris yang diinputkan. Ahli waris yang tertutup haknya (Mahjub) dicantumkan untuk transparansi. Perhitungan ini mengeksekusi Takhrijul Huquq, filter Hijab , dan Asal Masalah murni.
-                        </p>
-                    </div>
-                    <button onclick="location.reload()" class="w-full mt-6 bg-transparent border border-[#b48e56] text-[#b48e56] py-3.5 rounded-xl font-bold text-xs tracking-widest uppercase hover:bg-[#b48e56]/10 transition-all">Hitung Ulang Kasus Baru</button>
+                <div class="step-line" id="line-2"></div>
+                <div class="step-item" id="nav-3">
+                    <div class="step-circle">3</div>
+                    <span class="step-label">Hasil</span>
                 </div>
             </div>
-        </div>
 
-        <div id="view-module" class="glass-card rounded-[2rem] shadow-2xl p-6 md:p-8 hidden animate-fade-in pb-10">
-            <h2 class="text-2xl font-serif gold-text mb-2 text-center">Modul Edukasi Faraid</h2>
-            <p class="text-center text-[10px] text-emerald-200/70 uppercase tracking-widest font-semibold mb-6">Buku Saku Digital</p>
-            
-            <div class="space-y-3">
-                <div class="bg-black/30 border border-white/10 rounded-2xl overflow-hidden">
-                    <button onclick="toggleAcc('acc-1', this)" class="w-full p-4 flex justify-between items-center text-left hover:bg-white/5 transition-colors">
-                        <span class="font-bold text-sm text-gray-100">1. Rukun & Syarat Sebelum Waris</span>
-                        <svg class="w-4 h-4 text-gray-400 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </button>
-                    <div id="acc-1" class="accordion-content px-4 text-xs text-gray-300 leading-relaxed bg-black/40">
-                        <div class="pb-4 pt-1">
-                            <p class="mb-2">Ilmu mawaris (faraid) adalah disiplin ilmu yang membahas ketentuan bagian ahli waris. Rukun waris ada 3:</p>
-                            <ul class="list-disc pl-5 space-y-1 mb-2 text-[#b48e56]">
-                                <li><span class="text-gray-300"><strong>Waris:</strong> Orang yang berhak menerima.</span></li>
-                                <li><span class="text-gray-300"><strong>Muwarris:</strong> Orang yang meninggal dunia.</span></li>
-                                <li><span class="text-gray-300"><strong>Maurus:</strong> Harta peninggalan.</span></li>
-                            </ul>
-                            <p>Sebelum dibagi, harta (Maurus) WAJIB dibersihkan dari 4 hal: <strong>Zakat, Biaya Pengurusan Jenazah, Pelunasan Hutang, dan Wasiat</strong> (maksimal 1/3 harta) .</p>
+            <div class="card-content">
+                <!-- STEP 1: HARTA -->
+                <div id="step-1" class="step-content active">
+                    <h2 class="section-title">Informasi Pewaris</h2>
+
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <div class="input-label">Nama Pewaris (Almarhum)</div>
+                            <div class="input-wrapper">
+                                <input type="text" id="nama_pewaris" placeholder="Hamba Allah..." class="input-control"
+                                    style="font-size: 1.125rem;">
+                            </div>
                         </div>
-                    </div>
-                </div>
-
-                <div class="bg-black/30 border border-white/10 rounded-2xl overflow-hidden">
-                    <button onclick="toggleAcc('acc-2', this)" class="w-full p-4 flex justify-between items-center text-left hover:bg-white/5 transition-colors">
-                        <span class="font-bold text-sm text-gray-100">2. Sebab & Penghalang Waris</span>
-                        <svg class="w-4 h-4 text-gray-400 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </button>
-                    <div id="acc-2" class="accordion-content px-4 text-xs text-gray-300 leading-relaxed bg-black/40">
-                        <div class="pb-4 pt-1">
-                            <p class="mb-1 font-bold text-emerald-400">Sebab Mendapat Warisan:</p>
-                            <ul class="list-disc pl-5 space-y-1 mb-3">
-                                <li>Nasab (hubungan darah/kerabat) </li>
-                                <li>Pernikahan yang sah (suami/istri) </li>
-                                <li>Wala' (memerdekakan hamba sahaya) </li>
-                                <li>Kesamaan Agama (Baitul Mal jika tak ada ahli waris) </li>
-                            </ul>
-                            <p class="mb-1 font-bold text-red-400">Penghalang Warisan (Mawani'ul Irs):</p>
-                            <ul class="list-disc pl-5 space-y-1">
-                                <li>Pembunuh (tidak berhak mewarisi korban) </li>
-                                <li>Budak (berada di bawah kekuasaan orang lain) </li>
-                                <li>Murtad (keluar dari Islam) </li>
-                                <li>Perbedaan Agama (Muslim tidak mewarisi non-Muslim, dan begitu pula sebaliknya) </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-black/30 border border-white/10 rounded-2xl overflow-hidden">
-                    <button onclick="toggleAcc('acc-3', this)" class="w-full p-4 flex justify-between items-center text-left hover:bg-white/5 transition-colors">
-                        <span class="font-bold text-sm text-gray-100">3. Porsi Pasti (Furudhul Muqaddarah)</span>
-                        <svg class="w-4 h-4 text-gray-400 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </button>
-                    <div id="acc-3" class="accordion-content px-4 text-xs text-gray-300 leading-relaxed bg-black/40">
-                        <div class="pb-4 pt-1">
-                            <p class="mb-2">Al-Qur'an telah menetapkan 6 porsi pasti bagi kelompok <em>Zawil Furud</em> </p>
-                            <div class="grid grid-cols-2 gap-2 text-[10px]">
-                                <div class="bg-white/5 p-2 rounded border border-white/10"><strong class="text-gold">1/2 (Setengah)</strong><br>Anak Perempuan (tunggal), Suami (tanpa anak).</div>
-                                <div class="bg-white/5 p-2 rounded border border-white/10"><strong class="text-gold">1/4 (Seperempat)</strong><br>Suami (ada anak), Istri (tanpa anak).</div>
-                                <div class="bg-white/5 p-2 rounded border border-white/10"><strong class="text-gold">1/8 (Seperdelapan)</strong><br>Istri (ada anak).</div>
-                                <div class="bg-white/5 p-2 rounded border border-white/10"><strong class="text-gold">2/3 (Dua Pertiga)</strong><br>2 Anak Perempuan / Saudara Perempuan atau lebih.</div>
-                                <div class="bg-white/5 p-2 rounded border border-white/10"><strong class="text-gold">1/3 (Sepertiga)</strong><br>Ibu (tanpa anak & saudara < 2).</div>
-                                <div class="bg-white/5 p-2 rounded border border-white/10"><strong class="text-gold">1/6 (Seperenam)</strong><br>Ayah/Ibu (ada anak), Kakek, Nenek.</div>
+                        <div class="input-group">
+                            <div class="input-label">Tanggal Wafat</div>
+                            <div class="input-wrapper">
+                                <input type="date" id="tanggal_wafat" class="input-control"
+                                    style="font-size: 1.125rem; color-scheme: dark;">
                             </div>
                         </div>
                     </div>
+
+                    <h2 class="section-title" style="margin-top: 2rem;">Takhrijul Huquq</h2>
+
+                    <div class="input-group">
+                        <div class="input-label">Harta Peninggalan</div>
+                        <div class="input-wrapper">
+                            <span class="currency">Rp</span>
+                            <input type="text" id="bruto" onkeyup="formatCurrency(this)" placeholder="0"
+                                class="input-control">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <div class="input-label">Biaya Jenazah</div>
+                            <div class="input-wrapper">
+                                <input type="text" id="jenazah" onkeyup="formatCurrency(this)" placeholder="0"
+                                    class="input-control">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <div class="input-label">Hutang</div>
+                            <div class="input-wrapper">
+                                <input type="text" id="hutang" onkeyup="formatCurrency(this)" placeholder="0"
+                                    class="input-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-label">
+                            <span>Wasiat</span>
+                            <span id="limit-wasiat" style="color: var(--gold-secondary);">Min: Rp 0</span>
+                        </div>
+                        <div class="input-wrapper">
+                            <span class="currency">Rp</span>
+                            <input type="text" id="wasiat" onkeyup="formatCurrency(this)" placeholder="0"
+                                class="input-control">
+                        </div>
+                    </div>
+
+                    <button onclick="goTo(2)" class="btn btn-primary mt-4">Pilih Ahli Waris</button>
                 </div>
 
-                <div class="bg-black/30 border border-white/10 rounded-2xl overflow-hidden">
-                    <button onclick="toggleAcc('acc-4', this)" class="w-full p-4 flex justify-between items-center text-left hover:bg-white/5 transition-colors">
-                        <span class="font-bold text-sm text-gray-100">4. Ashabah & Hijab</span>
-                        <svg class="w-4 h-4 text-gray-400 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </button>
-                    <div id="acc-4" class="accordion-content px-4 text-xs text-gray-300 leading-relaxed bg-black/40">
-                        <div class="pb-4 pt-1">
-                            <p class="mb-1 font-bold text-[#b48e56]">Kategori Ashabah (Penerima Sisa):</p>
-                            <ul class="list-disc pl-5 space-y-1 mb-3">
-                                <li><strong>Binafsihi:</strong> Laki-laki jalur ayah (Anak Laki-laki, Ayah, Kakek, Saudara Laki-laki, Paman) </li>
-                                <li><strong>Bil Ghair:</strong> Perempuan yang ditarik saudaranya menjadi ashabah (contoh: Anak Perempuan ditarik Anak Laki-laki) dengan rasio 2:1 </li>
-                                <li><strong>Ma'al Ghair:</strong> Saudara Perempuan menjadi ashabah jika bersama Anak Perempuan </li>
-                            </ul>
-                            <p class="mb-1 font-bold text-[#b48e56]">Hijab (Penghalang):</p>
-                            <ul class="list-disc pl-5 space-y-1">
-                                <li><strong>Hirman:</strong> Terhalang mutlak. Contoh: Kakek terhalang Ayah. Saudara terhalang Anak Laki-laki </li>
-                                <li><strong>Nuqshan:</strong> Porsi berkurang. Contoh: Porsi Ibu turun dari 1/3 menjadi 1/6 jika ada anak </li>
-                            </ul>
-                        </div>
+                <!-- STEP 2: AHLI WARIS -->
+                <div id="step-2" class="step-content">
+                    <h2 class="section-title">Identifikasi Ahli Waris</h2>
+                    <p class="section-desc">Centang dan atur jumlah ahli waris yang ditinggalkan. Filter Hijab Hirman
+                        aktif. Kerabat yang terhalang otomatis redup namun tetap dicatat untuk laporan.</p>
+
+                    <div class="heirs-container" id="heirs-container">
+                        <!-- Filled by JS -->
+                    </div>
+
+                    <div class="btn-group">
+                        <button onclick="goTo(1)" class="btn btn-secondary">Kembali</button>
+                        <button onclick="calculateEngine()" class="btn btn-primary" style="flex: 2;">Audit &
+                            Kalkulasi</button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: HASIL -->
+                <div id="step-3" class="step-content">
+                    <h2 class="section-title" style="text-align: center;">Laporan & Keputusan Syar'i</h2>
+
+                    <div id="report-box">
+                        <!-- Filled by JS -->
+                    </div>
+
+                    <div class="btn-group" style="flex-direction: column;">
+                        <button onclick="openSkawForm()" class="btn btn-primary">Lengkapi Data & Cetak SKAW
+                            (DOCX)</button>
+                        <button onclick="location.reload()" class="btn btn-outline">Hitung Ulang Kasus Baru</button>
+                    </div>
+
+                    <!-- FORM SKAW -->
+                    <div id="skaw-form"
+                        style="display: none; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--surface-border);">
+                        <h3 class="section-title">Formulir Identitas Ahli Waris & Pejabat</h3>
+                        <div id="skaw-inputs"></div>
+                        <button onclick="generateDocx()" class="btn btn-primary mt-4">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg>
+                            Download Surat Keterangan Ahli Waris
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <nav class="fixed bottom-0 left-0 w-full bg-[#03231b]/90 backdrop-blur-md border-t border-white/10 pb-safe shadow-[0_-5px_20px_rgba(0,0,0,0.5)] z-50">
-            <div class="max-w-md md:max-w-2xl lg:max-w-3xl mx-auto flex justify-between">
-                <button onclick="switchTab('calculator')" id="tab-calculator" class="flex-1 py-4 flex flex-col items-center gap-1 nav-active transition-all">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                    <span class="text-[10px] font-bold tracking-widest">KALKULATOR</span>
+        <!-- MODULE VIEW -->
+        <div id="view-module" class="glass-card">
+            <div class="card-content" style="padding-top: 3rem;">
+                <h2 class="section-title" style="text-align: center; margin-bottom: 0.5rem;">Modul Edukasi Faraid</h2>
+                <div class="module-subtitle">Buku Saku Digital</div>
+
+                <div class="accordion" id="acc-container-1">
+                    <button class="accordion-header" onclick="toggleAcc('acc-1', 'acc-container-1')">
+                        <span>1. Rukun & Syarat Sebelum Waris</span>
+                        <svg class="icon chevron" viewBox="0 0 24 24">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div id="acc-1" class="accordion-content">
+                        <p style="margin-bottom: 1rem; margin-top: 0.5rem;">Ilmu mawaris (faraid) adalah disiplin ilmu
+                            yang membahas ketentuan bagian ahli waris. Rukun waris ada 3:</p>
+                        <ul>
+                            <li><strong>Waris:</strong> Orang yang berhak menerima.</li>
+                            <li><strong>Muwarris:</strong> Orang yang meninggal dunia.</li>
+                            <li><strong>Maurus:</strong> Harta peninggalan.</li>
+                        </ul>
+                        <p>Sebelum dibagi, harta (Maurus) WAJIB dibersihkan dari 4 hal: <strong>Zakat, Biaya Pengurusan
+                                Jenazah, Pelunasan Hutang, dan Wasiat</strong> (maksimal 1/3 harta).</p>
+                    </div>
+                </div>
+
+                <div class="accordion" id="acc-container-2">
+                    <button class="accordion-header" onclick="toggleAcc('acc-2', 'acc-container-2')">
+                        <span>2. Sebab & Penghalang Waris</span>
+                        <svg class="icon chevron" viewBox="0 0 24 24">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div id="acc-2" class="accordion-content">
+                        <p style="margin-bottom: 0.5rem; margin-top: 0.5rem; color: var(--success); font-weight: 600;">
+                            Sebab Mendapat Warisan:</p>
+                        <ul>
+                            <li>Nasab (hubungan darah/kerabat)</li>
+                            <li>Pernikahan yang sah (suami/istri)</li>
+                            <li>Wala' (memerdekakan hamba sahaya)</li>
+                            <li>Kesamaan Agama</li>
+                        </ul>
+                        <p style="margin-bottom: 0.5rem; color: var(--danger); font-weight: 600;">Penghalang Warisan
+                            (Mawani'ul Irs):</p>
+                        <ul>
+                            <li>Pembunuh (tidak berhak mewarisi korban)</li>
+                            <li>Budak (berada di bawah kekuasaan orang lain)</li>
+                            <li>Murtad (keluar dari Islam)</li>
+                            <li>Perbedaan Agama</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion" id="acc-container-3">
+                    <button class="accordion-header" onclick="toggleAcc('acc-3', 'acc-container-3')">
+                        <span>3. Porsi Pasti (Furudhul Muqaddarah)</span>
+                        <svg class="icon chevron" viewBox="0 0 24 24">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div id="acc-3" class="accordion-content">
+                        <p style="margin-bottom: 1rem; margin-top: 0.5rem;">Al-Qur'an telah menetapkan 6 porsi pasti
+                            bagi kelompok <em>Zawil Furud</em>:</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.75rem;">
+                            <div style="background: rgba(255,255,255,0.05); padding: 0.75rem; border-radius: 0.5rem;">
+                                <strong class="text-gold-inline">1/2 (Setengah)</strong><br>Anak Perempuan (tunggal),
+                                Suami (tanpa anak).</div>
+                            <div style="background: rgba(255,255,255,0.05); padding: 0.75rem; border-radius: 0.5rem;">
+                                <strong class="text-gold-inline">1/4 (Seperempat)</strong><br>Suami (ada anak), Istri
+                                (tanpa anak).</div>
+                            <div style="background: rgba(255,255,255,0.05); padding: 0.75rem; border-radius: 0.5rem;">
+                                <strong class="text-gold-inline">1/8 (Seperdelapan)</strong><br>Istri (ada anak).</div>
+                            <div style="background: rgba(255,255,255,0.05); padding: 0.75rem; border-radius: 0.5rem;">
+                                <strong class="text-gold-inline">2/3 (Dua Pertiga)</strong><br>2 Anak Perempuan /
+                                Saudara Perempuan atau lebih.</div>
+                            <div style="background: rgba(255,255,255,0.05); padding: 0.75rem; border-radius: 0.5rem;">
+                                <strong class="text-gold-inline">1/3 (Sepertiga)</strong><br>Ibu (tanpa anak & saudara <
+                                    2).</div>
+                                    <div
+                                        style="background: rgba(255,255,255,0.05); padding: 0.75rem; border-radius: 0.5rem;">
+                                        <strong class="text-gold-inline">1/6 (Seperenam)</strong><br>Ayah/Ibu (ada
+                                        anak), Kakek, Nenek.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion" id="acc-container-4">
+                        <button class="accordion-header" onclick="toggleAcc('acc-4', 'acc-container-4')">
+                            <span>4. Ashabah & Hijab</span>
+                            <svg class="icon chevron" viewBox="0 0 24 24">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div id="acc-4" class="accordion-content">
+                            <p
+                                style="margin-bottom: 0.5rem; margin-top: 0.5rem; color: var(--gold-secondary); font-weight: 600;">
+                                Kategori Ashabah (Penerima Sisa):</p>
+                            <ul>
+                                <li><strong>Binafsihi:</strong> Laki-laki jalur ayah (Anak Laki-laki, Ayah, Kakek,
+                                    Saudara Laki-laki, Paman)</li>
+                                <li><strong>Bil Ghair:</strong> Perempuan yang ditarik saudaranya menjadi ashabah (rasio
+                                    2:1)</li>
+                                <li><strong>Ma'al Ghair:</strong> Saudara Perempuan menjadi ashabah jika bersama Anak
+                                    Perempuan</li>
+                            </ul>
+                            <p style="margin-bottom: 0.5rem; color: var(--gold-secondary); font-weight: 600;">Hijab
+                                (Penghalang):</p>
+                            <ul>
+                                <li><strong>Hirman:</strong> Terhalang mutlak (Contoh: Kakek terhalang Ayah).</li>
+                                <li><strong>Nuqshan:</strong> Porsi berkurang (Contoh: Porsi Ibu turun dari 1/3 jadi 1/6
+                                    jika ada anak).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-inner">
+                <button class="nav-item active" id="tab-calculator" onclick="switchTab('calculator')">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+                        <line x1="8" y1="6" x2="16" y2="6"></line>
+                        <line x1="16" y1="14" x2="16" y2="14.01"></line>
+                        <line x1="12" y1="14" x2="12" y2="14.01"></line>
+                        <line x1="8" y1="14" x2="8" y2="14.01"></line>
+                        <line x1="16" y1="10" x2="16" y2="10.01"></line>
+                        <line x1="12" y1="10" x2="12" y2="10.01"></line>
+                        <line x1="8" y1="10" x2="8" y2="10.01"></line>
+                        <line x1="16" y1="18" x2="16" y2="18.01"></line>
+                        <line x1="12" y1="18" x2="12" y2="18.01"></line>
+                        <line x1="8" y1="18" x2="8" y2="18.01"></line>
+                    </svg>
+                    <span class="nav-label">Kalkulator</span>
                 </button>
-                <button onclick="switchTab('module')" id="tab-module" class="flex-1 py-4 flex flex-col items-center gap-1 text-gray-500 hover:text-gray-300 transition-all">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                    <span class="text-[10px] font-bold tracking-widest">MODUL EDUKASI</span>
+                <button class="nav-item" id="tab-module" onclick="switchTab('module')">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    <span class="nav-label">Modul Edukasi</span>
                 </button>
             </div>
         </nav>
 
-    </div>
+        <script>
+            // Data Global untuk Report & DOCX
+            window.reportData = null;
 
-    <script>
-        function switchTab(tab) {
-            if(tab === 'calculator') {
-                document.getElementById('view-calculator').classList.replace('hidden', 'block');
-                document.getElementById('view-module').classList.replace('block', 'hidden');
-                document.getElementById('tab-calculator').classList.add('nav-active');
-                document.getElementById('tab-calculator').classList.remove('text-gray-500');
-                document.getElementById('tab-module').classList.remove('nav-active');
-                document.getElementById('tab-module').classList.add('text-gray-500');
-            } else {
-                document.getElementById('view-calculator').classList.replace('block', 'hidden');
-                document.getElementById('view-module').classList.replace('hidden', 'block');
-                document.getElementById('tab-module').classList.add('nav-active');
-                document.getElementById('tab-module').classList.remove('text-gray-500');
-                document.getElementById('tab-calculator').classList.remove('nav-active');
-                document.getElementById('tab-calculator').classList.add('text-gray-500');
+            function switchTab(tab) {
+                if (tab === 'calculator') {
+                    document.getElementById('view-calculator').style.display = 'block';
+                    document.getElementById('view-module').style.display = 'none';
+                    document.getElementById('tab-calculator').classList.add('active');
+                    document.getElementById('tab-module').classList.remove('active');
+                } else {
+                    document.getElementById('view-calculator').style.display = 'none';
+                    document.getElementById('view-module').style.display = 'block';
+                    document.getElementById('tab-module').classList.add('active');
+                    document.getElementById('tab-calculator').classList.remove('active');
+                }
             }
-        }
 
-        function toggleAcc(id, btn) {
-            const content = document.getElementById(id);
-            const icon = btn.querySelector('svg');
-            if (content.classList.contains('open')) {
-                content.classList.remove('open');
-                icon.style.transform = 'rotate(0deg)';
-            } else {
-                document.querySelectorAll('.accordion-content').forEach(el => el.classList.remove('open'));
-                document.querySelectorAll('button svg').forEach(svg => svg.style.transform = 'rotate(0deg)');
-                content.classList.add('open');
-                icon.style.transform = 'rotate(180deg)';
+            function toggleAcc(contentId, containerId) {
+                const container = document.getElementById(containerId);
+                if (container.classList.contains('open')) {
+                    container.classList.remove('open');
+                } else {
+                    document.querySelectorAll('.accordion').forEach(el => el.classList.remove('open'));
+                    container.classList.add('open');
+                }
             }
-        }
 
-        // ahli waris
-        const db = [
-            { id: "suami", name: "Suami", max: 1, hijab: [], group: "Pasangan" },
-            { id: "istri", name: "Istri", max: 4, hijab: [], group: "Pasangan" },
-            { id: "ayah", name: "Ayah", max: 1, hijab: [], group: "Leluhur" },
-            { id: "ibu", name: "Ibu", max: 1, hijab: [], group: "Leluhur" },
-            { id: "anak_lk", name: "Anak Laki-laki", max: 50, hijab: [], group: "Keturunan" },
-            { id: "anak_pr", name: "Anak Perempuan", max: 50, hijab: [], group: "Keturunan" },
-            { id: "cucu_lk", name: "Cucu Lk dr Anak Lk", max: 50, hijab: ["anak_lk"], group: "Keturunan" },
-            { id: "cucu_pr", name: "Cucu Pr dr Anak Lk", max: 50, hijab: ["anak_lk"], group: "Keturunan" },
-            { id: "kakek", name: "Kakek (Ayahnya Ayah)", max: 1, hijab: ["ayah"], group: "Leluhur" },
-            { id: "nenek_ibu", name: "Nenek (Ibunya Ibu)", max: 1, hijab: ["ibu"], group: "Leluhur" },
-            { id: "nenek_ayah", name: "Nenek (Ibunya Ayah)", max: 1, hijab: ["ibu", "ayah"], group: "Leluhur" },
-            { id: "sdr_k_lk", name: "Sdr Kandung Lk", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk"], group: "Saudara" },
-            { id: "sdr_k_pr", name: "Sdr Kandung Pr", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk"], group: "Saudara" },
-            { id: "sdr_a_lk", name: "Sdr Seayah Lk", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk", "sdr_k_lk"], group: "Saudara" },
-            { id: "sdr_a_pr", name: "Sdr Seayah Pr", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk", "sdr_k_lk"], group: "Saudara" },
-            { id: "sdr_i_lk", name: "Sdr Seibu Lk", max: 50, hijab: ["anak_lk", "anak_pr", "ayah", "cucu_lk", "cucu_pr", "kakek"], group: "Saudara" },
-            { id: "sdr_i_pr", name: "Sdr Seibu Pr", max: 50, hijab: ["anak_lk", "anak_pr", "ayah", "cucu_lk", "cucu_pr", "kakek"], group: "Saudara" },
-            { id: "ponakan", name: "Anak Lk Sdr Kandung", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk", "kakek", "sdr_k_lk", "sdr_a_lk"], group: "Keponakan" },
-            { id: "paman", name: "Paman Kandung", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk", "kakek", "sdr_k_lk", "sdr_a_lk", "ponakan"], group: "Paman" }
-        ];
+            // Ahli Waris DB
+            const db = [
+                { id: "suami", name: "Suami", max: 1, hijab: [], group: "Pasangan" },
+                { id: "istri", name: "Istri", max: 4, hijab: [], group: "Pasangan" },
+                { id: "ayah", name: "Ayah", max: 1, hijab: [], group: "Leluhur" },
+                { id: "ibu", name: "Ibu", max: 1, hijab: [], group: "Leluhur" },
+                { id: "anak_lk", name: "Anak Laki-laki", max: 50, hijab: [], group: "Keturunan" },
+                { id: "anak_pr", name: "Anak Perempuan", max: 50, hijab: [], group: "Keturunan" },
+                { id: "cucu_lk", name: "Cucu Lk dr Anak Lk", max: 50, hijab: ["anak_lk"], group: "Keturunan" },
+                { id: "cucu_pr", name: "Cucu Pr dr Anak Lk", max: 50, hijab: ["anak_lk"], group: "Keturunan" },
+                { id: "kakek", name: "Kakek (Ayahnya Ayah)", max: 1, hijab: ["ayah"], group: "Leluhur" },
+                { id: "nenek_ibu", name: "Nenek (Ibunya Ibu)", max: 1, hijab: ["ibu"], group: "Leluhur" },
+                { id: "nenek_ayah", name: "Nenek (Ibunya Ayah)", max: 1, hijab: ["ibu", "ayah"], group: "Leluhur" },
+                { id: "sdr_k_lk", name: "Sdr Kandung Lk", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk"], group: "Saudara" },
+                { id: "sdr_k_pr", name: "Sdr Kandung Pr", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk"], group: "Saudara" },
+                { id: "sdr_a_lk", name: "Sdr Seayah Lk", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk", "sdr_k_lk"], group: "Saudara" },
+                { id: "sdr_a_pr", name: "Sdr Seayah Pr", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk", "sdr_k_lk"], group: "Saudara" },
+                { id: "sdr_i_lk", name: "Sdr Seibu Lk", max: 50, hijab: ["anak_lk", "anak_pr", "ayah", "cucu_lk", "cucu_pr", "kakek"], group: "Saudara" },
+                { id: "sdr_i_pr", name: "Sdr Seibu Pr", max: 50, hijab: ["anak_lk", "anak_pr", "ayah", "cucu_lk", "cucu_pr", "kakek"], group: "Saudara" },
+                { id: "ponakan", name: "Anak Lk Sdr Kandung", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk", "kakek", "sdr_k_lk", "sdr_a_lk"], group: "Keponakan" },
+                { id: "paman", name: "Paman Kandung", max: 50, hijab: ["anak_lk", "ayah", "cucu_lk", "kakek", "sdr_k_lk", "sdr_a_lk", "ponakan"], group: "Paman" }
+            ];
 
-        let state = {};
-        db.forEach(h => state[h.id] = 0);
+            let state = {};
+            db.forEach(h => state[h.id] = 0);
 
-        function initUI() {
-            const container = document.getElementById('heirs-container');
-            db.forEach(h => {
-                const card = document.createElement('div');
-                card.id = `card-${h.id}`;
-                card.className = "heir-card bg-black/20 border border-white/5 rounded-2xl p-3 flex justify-between items-center";
-                card.innerHTML = `
-                    <div class="flex items-center gap-3 w-full cursor-pointer" onclick="toggleCheck('${h.id}')">
-                        <div class="w-5 h-5 rounded border border-white/20 flex justify-center items-center"><div class="w-3 h-3 bg-[#b48e56] rounded-sm hidden" id="check-${h.id}"></div></div>
-                        <div><div class="text-sm font-semibold">${h.name}</div><div class="text-[9px] text-[#b48e56] uppercase tracking-wider">${h.group}</div></div>
+            function initUI() {
+                const container = document.getElementById('heirs-container');
+                db.forEach(h => {
+                    const card = document.createElement('div');
+                    card.id = `card-${h.id}`;
+                    card.className = "heir-card";
+                    card.innerHTML = `
+                    <div class="heir-info" onclick="toggleCheck('${h.id}')">
+                        <div class="checkbox"><div class="checkbox-inner" id="check-${h.id}"></div></div>
+                        <div>
+                            <div class="heir-name">${h.name}</div>
+                            <div class="heir-group">${h.group}</div>
+                        </div>
                     </div>
-                    <div id="qty-${h.id}" class="hidden flex items-center bg-white/5 rounded-lg border border-white/10">
-                        <button onclick="updateQty('${h.id}', -1)" class="px-3 py-1 text-lg font-bold text-gray-400 hover:text-white">-</button>
-                        <span id="val-${h.id}" class="w-6 text-center text-sm font-bold">1</span>
-                        <button onclick="updateQty('${h.id}', 1)" class="px-3 py-1 text-lg font-bold text-[#b48e56] hover:text-white">+</button>
+                    <div id="qty-${h.id}" class="qty-control">
+                        <button onclick="updateQty('${h.id}', -1)" class="qty-btn">-</button>
+                        <span id="val-${h.id}" class="qty-val">1</span>
+                        <button onclick="updateQty('${h.id}', 1)" class="qty-btn" style="color: var(--gold-primary);">+</button>
                     </div>`;
-                container.appendChild(card);
-            });
-        }
-
-        function validate() {
-            const b = parseFloat(document.getElementById('bruto').value) || 0;
-            const j = parseFloat(document.getElementById('jenazah').value) || 0;
-            const h = parseFloat(document.getElementById('hutang').value) || 0;
-            const netto = Math.max(0, b - j - h);
-            document.getElementById('limit-wasiat').innerText = `Maks: Rp ${Math.floor(netto / 3).toLocaleString()}`;
-        }
-
-        function toggleCheck(id) {
-            if (state[id] > 0) {
-                state[id] = 0;
-                document.getElementById(`check-${id}`).classList.add('hidden');
-                document.getElementById(`qty-${id}`).classList.add('hidden');
-            } else {
-                state[id] = 1;
-                document.getElementById(`check-${id}`).classList.remove('hidden');
-                document.getElementById(`qty-${id}`).classList.remove('hidden');
-                document.getElementById(`val-${id}`).innerText = 1;
-            }
-            applyHijabVisuals();
-        }
-
-        function updateQty(id, delta) {
-            let max = db.find(x => x.id === id).max;
-            let newVal = state[id] + delta;
-            if (newVal < 1) { toggleCheck(id); return; }
-            if (newVal > max) newVal = max;
-            state[id] = newVal;
-            document.getElementById(`val-${id}`).innerText = newVal;
-            applyHijabVisuals();
-        }
-
-        // hijab
-        function applyHijabVisuals() {
-            let activeIds = Object.keys(state).filter(k => state[k] > 0);
-            db.forEach(h => {
-                let card = document.getElementById(`card-${h.id}`);
-                if (h.hijab.some(b => activeIds.includes(b))) {
-                    card.classList.add('hijab-active');
-                } else {
-                    card.classList.remove('hijab-active');
-                }
-            });
-        }
-
-        function goTo(step) {
-            document.getElementById('step-1').classList.add('hidden');
-            document.getElementById('step-2').classList.add('hidden');
-            document.getElementById('step-3').classList.add('hidden');
-            document.getElementById(`step-${step}`).classList.remove('hidden');
-            for(let i=1; i<=3; i++){
-                let nav = document.getElementById(`nav-${i}`);
-                if(i <= step) { nav.classList.remove('opacity-40'); nav.querySelector('div').classList.add('gold-grad'); } 
-                else { nav.classList.add('opacity-40'); nav.querySelector('div').classList.remove('gold-grad'); }
-            }
-        }
-
-        function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
-        function lcm(a, b) { return (a * b) / gcd(a, b); }
-
-    
-        function calculateEngine() {
-            let inputs = Object.keys(state).filter(k => state[k] > 0);
-            if(inputs.length === 0) {
-                document.getElementById('report-box').innerHTML = `<div class="text-center text-red-400 text-sm py-8 font-bold border border-red-500/30 rounded-2xl bg-red-900/20">Harap pilih minimal 1 ahli waris di langkah sebelumnya.</div>`;
-                goTo(3); return;
-            }
-
-            const b = parseFloat(document.getElementById('bruto').value) || 0;
-            const j = parseFloat(document.getElementById('jenazah').value) || 0;
-            const ht = parseFloat(document.getElementById('hutang').value) || 0;
-            const w = parseFloat(document.getElementById('wasiat').value) || 0;
-            
-            let preHarta = Math.max(0, b - j - ht);
-            let tirkah = preHarta - Math.min(w, preHarta / 3);
-
-            let active = [];
-            let mahjubList = [];
-
-            // mahjub
-            inputs.forEach(id => {
-                let hInfo = db.find(x => x.id === id);
-                let blockers = hInfo.hijab.filter(b => inputs.includes(b));
-                if (blockers.length > 0) {
-                    let bNames = blockers.map(b => db.find(x=>x.id===b).name).join(', ');
-                    mahjubList.push({ id: id, label: 'Mahjub', reason: `Terhalang mutlak oleh: ${bNames}`, sahamVal: 0 });
-                } else {
-                    active.push(id);
-                }
-            });
-
-            // saudara
-            let hasFuruLk = (active.includes('anak_lk') ? state['anak_lk'] : 0) > 0 || (active.includes('cucu_lk') ? state['cucu_lk'] : 0) > 0;
-            let hasFuruPr = (active.includes('anak_pr') ? state['anak_pr'] : 0) > 0 || (active.includes('cucu_pr') ? state['cucu_pr'] : 0) > 0;
-            let hasFuru = hasFuruLk || hasFuruPr;
-            
-            let totalSdr = 0;
-            ['sdr_k_lk', 'sdr_k_pr', 'sdr_a_lk', 'sdr_a_pr', 'sdr_i_lk', 'sdr_i_pr'].forEach(id => {
-                if (active.includes(id)) totalSdr += state[id];
-            });
-
-            let shares = [];
-            let ashabah = [];
-
-            // Furudh dan Ashabah
-            
-            // Pasangan
-            if (active.includes('suami')) {
-                if(hasFuru) shares.push({ id: 'suami', label: '1/4', reason: 'Karena pewaris meninggalkan keturunan', n: 1, d: 4 });
-                else shares.push({ id: 'suami', label: '1/2', reason: 'Karena pewaris tidak memiliki keturunan', n: 1, d: 2 });
-            }
-            if (active.includes('istri')) {
-                if(hasFuru) shares.push({ id: 'istri', label: '1/8', reason: 'Karena pewaris memiliki keturunan', n: 1, d: 8 });
-                else shares.push({ id: 'istri', label: '1/4', reason: 'Karena pewaris tidak meninggalkan keturunan', n: 1, d: 4 });
-            }
-            
-            // Gharrawain 
-            let isGharrawain = !hasFuru && active.includes('ibu') && active.includes('ayah') && (active.includes('suami') || active.includes('istri')) && active.length === 3;
-            
-            // Leluhur
-            if (active.includes('ibu')) {
-                if (isGharrawain) {
-                    let dGharrawain = active.includes('suami') ? 6 : 4; 
-                    shares.push({ id: 'ibu', label: '1/3 Sisa', reason: 'Kasus Gharrawain (1/3 dari sisa harta setelah dipotong hak pasangan)', n: 1, d: dGharrawain });
-                } else if (hasFuru || totalSdr >= 2) {
-                    shares.push({ id: 'ibu', label: '1/6', reason: 'Karena ada keturunan atau saudara lebih dari 1', n: 1, d: 6 });
-                } else {
-                    shares.push({ id: 'ibu', label: '1/3', reason: 'Karena tidak ada keturunan dan saudara kurang dari 2', n: 1, d: 3 });
-                }
-            }
-            if (active.includes('ayah')) {
-                if (hasFuruLk) shares.push({ id: 'ayah', label: '1/6', reason: 'Karena ada keturunan laki-laki', n: 1, d: 6 });
-                else if (hasFuruPr) { 
-                    shares.push({ id: 'ayah', label: '1/6', reason: 'Karena ada keturunan perempuan (juga menerima sisa)', n: 1, d: 6 }); 
-                    ashabah.push({ id: 'ayah', reason: 'Menerima sisa harta karena tak ada keturunan laki-laki' }); 
-                }
-                else ashabah.push({ id: 'ayah', reason: 'Menjadi ashabah penuh karena pewaris tak ada keturunan' });
-            }
-            if (active.includes('nenek_ibu') || active.includes('nenek_ayah')) {
-                shares.push({ id: active.includes('nenek_ibu') ? 'nenek_ibu' : 'nenek_ayah', label: '1/6', reason: 'Porsi mutlak Nenek karena tidak ada Ibu', n: 1, d: 6 });
-            }
-            if (active.includes('kakek')) {
-                if (hasFuruLk) shares.push({ id: 'kakek', label: '1/6', reason: 'Pengganti posisi Ayah', n: 1, d: 6 });
-                else if (hasFuruPr) {
-                    shares.push({ id: 'kakek', label: '1/6', reason: 'Pengganti posisi Ayah (juga menerima sisa)', n: 1, d: 6 });
-                    ashabah.push({ id: 'kakek', reason: 'Menerima sisa harta karena tak ada keturunan laki-laki' });
-                } else ashabah.push({ id: 'kakek', reason: 'Pengganti Ayah sebagai ashabah penuh' });
-            }
-
-            // Keturunan
-            if (active.includes('anak_pr')) {
-                if (active.includes('anak_lk')) ashabah.push({ id: 'anak_pr', reason: 'Ditarik saudara laki-lakinya (Ashabah bil Ghair)' });
-                else if (state['anak_pr'] === 1) shares.push({ id: 'anak_pr', label: '1/2', reason: 'Karena tunggal dan tanpa saudara laki-laki', n: 1, d: 2 });
-                else shares.push({ id: 'anak_pr', label: '2/3', reason: 'Karena berjumlah dua atau lebih', n: 2, d: 3 });
-            }
-            if (active.includes('anak_lk')) ashabah.push({ id: 'anak_lk', reason: 'Menerima seluruh sisa harta (Ashabah Binafsihi)' });
-
-            if (active.includes('cucu_pr') && !active.includes('anak_pr')) {
-                if (active.includes('cucu_lk')) ashabah.push({ id: 'cucu_pr', reason: 'Ditarik oleh cucu laki-laki' });
-                else if (state['cucu_pr'] === 1) shares.push({ id: 'cucu_pr', label: '1/2', reason: 'Pengganti kedudukan anak perempuan tunggal', n: 1, d: 2 });
-                else shares.push({ id: 'cucu_pr', label: '2/3', reason: 'Pengganti kedudukan anak perempuan jamak', n: 2, d: 3 });
-            } 
-            // 2/3
-            else if (active.includes('cucu_pr') && state['anak_pr'] === 1 && !active.includes('anak_lk') && !active.includes('cucu_lk')) {
-                shares.push({ id: 'cucu_pr', label: '1/6', reason: 'Pelengkap porsi perempuan 2/3 (Takmilatus Tsulutsain)', n: 1, d: 6 });
-            }
-            if (active.includes('cucu_lk') && !active.includes('anak_lk')) ashabah.push({ id: 'cucu_lk', reason: 'Pengganti kedudukan anak laki-laki' });
-
-            // Saudara
-            if (!hasFuru && !active.includes('ayah') && !active.includes('kakek')) {
-                // Saudara seibu (1/6 atau 1/3)
-                let sdrIbuCount = (state['sdr_i_lk'] || 0) + (state['sdr_i_pr'] || 0);
-                if (sdrIbuCount === 1) {
-                    if (active.includes('sdr_i_lk')) shares.push({ id: 'sdr_i_lk', label: '1/6', reason: 'Saudara seibu tunggal', n: 1, d: 6 });
-                    if (active.includes('sdr_i_pr')) shares.push({ id: 'sdr_i_pr', label: '1/6', reason: 'Saudara seibu tunggal', n: 1, d: 6 });
-                } else if (sdrIbuCount > 1) {
-                    if (active.includes('sdr_i_lk')) shares.push({ id: 'sdr_i_lk', label: '1/3', reason: 'Bersekutu dalam 1/3 karena jamak', n: state['sdr_i_lk']/sdrIbuCount, d: 3 });
-                    if (active.includes('sdr_i_pr')) shares.push({ id: 'sdr_i_pr', label: '1/3', reason: 'Bersekutu dalam 1/3 karena jamak', n: state['sdr_i_pr']/sdrIbuCount, d: 3 });
-                }
-
-                // Saudara Kandung / Seayah
-                if (active.includes('sdr_k_pr')) {
-                    if (active.includes('sdr_k_lk')) ashabah.push({ id: 'sdr_k_pr', reason: 'Ditarik oleh saudara kandung laki-laki (Ashabah Bil Ghair)' });
-                    else if (state['sdr_k_pr'] === 1) shares.push({ id: 'sdr_k_pr', label: '1/2', reason: 'Karena tunggal tanpa keturunan pewaris', n: 1, d: 2 });
-                    else shares.push({ id: 'sdr_k_pr', label: '2/3', reason: 'Karena jamak tanpa keturunan pewaris', n: 2, d: 3 });
-                }
-                if (active.includes('sdr_k_lk')) ashabah.push({ id: 'sdr_k_lk', reason: 'Ashabah garis menyamping terdekat' });
-            }
-            // Ashabah Ma'al Ghair
-            else if (hasFuruPr && !hasFuruLk && !active.includes('ayah') && !active.includes('kakek')) {
-                if (active.includes('sdr_k_pr') && !active.includes('sdr_k_lk')) {
-                    ashabah.push({ id: 'sdr_k_pr', reason: 'Mendapat sisa karena bersama keturunan perempuan (Ashabah Ma\'al Ghair)' });
-                }
-            }
-
-            // KPK
-            let denoms = shares.map(x => x.d);
-            let AM = denoms.length > 0 ? denoms.reduce((a, b) => lcm(a, b)) : 1;
-            let totalFurudh = 0;
-            
-            shares.forEach(s => { s.sahamVal = (AM / s.d) * s.n; totalFurudh += s.sahamVal; });
-            
-            if (totalFurudh > AM) AM = totalFurudh; // Eksekusi Sistem AUL otomatis
-            
-            let sisaSaham = AM - totalFurudh;
-            let ashResults = [];
-
-            // Sisa
-            if (sisaSaham > 0 && ashabah.length > 0) {
-                let groupLk = ashabah.find(a => a.id.endsWith('_lk'));
-                let groupPr = ashabah.find(a => a.id.endsWith('_pr') && !a.reason.includes('Ma\'al Ghair'));
-                let maalGhair = ashabah.find(a => a.reason.includes('Ma\'al Ghair'));
-                
-                if (groupLk && groupPr) {
-                    let unitLk = state[groupLk.id] * 2;
-                    let unitPr = state[groupPr.id] * 1;
-                    let valPerUnit = sisaSaham / (unitLk + unitPr);
-                    
-                    if(state[groupLk.id] > 0) ashResults.push({ id: groupLk.id, label: 'Ashabah', reason: groupLk.reason, sahamVal: valPerUnit * unitLk });
-                    if(state[groupPr.id] > 0) ashResults.push({ id: groupPr.id, label: 'Ashabah', reason: groupPr.reason, sahamVal: valPerUnit * unitPr });
-                } else if (groupLk) {
-                    ashResults.push({ id: groupLk.id, label: 'Ashabah', reason: groupLk.reason, sahamVal: sisaSaham });
-                } else if (maalGhair) {
-                    ashResults.push({ id: maalGhair.id, label: 'Ashabah', reason: maalGhair.reason, sahamVal: sisaSaham });
-                } else if (ashabah.find(a => a.id === 'ayah' || a.id === 'kakek')) {
-                    let leluhur = ashabah.find(a => a.id === 'ayah' || a.id === 'kakek');
-                    let targetS = shares.find(x => x.id === leluhur.id);
-                    if(targetS) targetS.sahamVal += sisaSaham;
-                    else ashResults.push({ id: leluhur.id, label: 'Ashabah', reason: leluhur.reason, sahamVal: sisaSaham });
-                }
-            } 
-            // Sisa Habis
-            else if (sisaSaham <= 0 && ashabah.length > 0) {
-                ashabah.forEach(a => {
-                    let targetS = shares.find(x => x.id === a.id);
-                    if (targetS) targetS.reason += ' (Namun tidak mendapat sisa karena harta habis dibagikan)';
-                    else ashResults.push({ id: a.id, label: 'Ashabah (Rp 0)', reason: 'Harta telah habis dibagikan kepada Ashabul Furudh', sahamVal: 0 });
+                    container.appendChild(card);
                 });
             }
 
-            // LAPORAN
-            let out = `<div class="bg-black/30 p-5 rounded-2xl border border-[#b48e56]/40 mb-5 text-center shadow-lg">
-                <div class="text-[10px] text-gray-400 uppercase tracking-widest">Harta Bersih (Tirkah)</div>
-                <div class="text-3xl font-serif font-bold gold-text mt-1">Rp ${Math.floor(tirkah).toLocaleString()}</div>
-                <div class="text-[10px] font-bold text-[#b48e56] mt-2">KPK (Asal Masalah): ${AM}</div>
-            </div>`;
+            function getRawValue(val) {
+                if (!val) return 0;
+                return parseFloat(val.replace(/,/g, '')) || 0;
+            }
 
-            let rpPerSaham = tirkah / AM;
+            function formatCurrency(el) {
+                let val = el.value.replace(/\D/g, '');
+                if (val === '') {
+                    el.value = '';
+                } else {
+                    let formatted = parseInt(val, 10).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                    el.value = formatted;
+                }
+                validate();
+            }
 
-            const drawRow = (id, label, reason, sahamVal) => {
-                let name = db.find(x=>x.id===id).name;
-                let count = state[id];
-                let nom = sahamVal * rpPerSaham;
-                let nomPerOrg = count > 1 && nom > 0 ? `<div class="text-[10px] text-gray-400 mt-1">(Rp ${Math.floor(nom/count).toLocaleString()} per org)</div>` : '';
-                
-                let valColor = nom > 0 ? 'text-[#b48e56]' : 'text-red-400/80';
-                let labelStyle = nom > 0 ? 'bg-[#b48e56]/20 border-[#b48e56]/40 text-[#b48e56]' : 'bg-red-900/40 border-red-500/40 text-red-400/80';
+            function formatRpStr(num) {
+                return Math.floor(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            }
 
-                return `
-                <div class="bg-white/5 p-4 rounded-xl border border-white/10 flex justify-between items-center mb-3 hover:bg-white/10 transition-colors">
-                    <div class="w-2/3 pr-4">
-                        <div class="font-bold text-sm text-gray-100">${count > 1 ? count + ' ' : ''}${name}</div>
-                        <div class="inline-block px-2 py-0.5 mt-1 border rounded text-[10px] font-bold uppercase tracking-widest ${labelStyle}">${label}</div>
-                        <div class="text-[10px] text-gray-400 mt-1.5 leading-tight italic">${reason}</div>
+            function validate() {
+                const b = getRawValue(document.getElementById('bruto').value);
+                const j = getRawValue(document.getElementById('jenazah').value);
+                const h = getRawValue(document.getElementById('hutang').value);
+                const netto = Math.max(0, b - j - h);
+                document.getElementById('limit-wasiat').innerText = `Maks: Rp ${formatRpStr(netto / 3)}`;
+            }
+
+            function toggleCheck(id) {
+                const card = document.getElementById(`card-${id}`);
+                if (state[id] > 0) {
+                    state[id] = 0;
+                    card.classList.remove('selected');
+                } else {
+                    state[id] = 1;
+                    card.classList.add('selected');
+                    document.getElementById(`val-${id}`).innerText = 1;
+                }
+                applyHijabVisuals();
+            }
+
+            function updateQty(id, delta) {
+                let max = db.find(x => x.id === id).max;
+                let newVal = state[id] + delta;
+                if (newVal < 1) { toggleCheck(id); return; }
+                if (newVal > max) newVal = max;
+                state[id] = newVal;
+                document.getElementById(`val-${id}`).innerText = newVal;
+                applyHijabVisuals();
+            }
+
+            function applyHijabVisuals() {
+                let activeIds = Object.keys(state).filter(k => state[k] > 0);
+                db.forEach(h => {
+                    let card = document.getElementById(`card-${h.id}`);
+                    if (h.hijab.some(b => activeIds.includes(b))) {
+                        card.classList.add('hijab-active');
+                    } else {
+                        card.classList.remove('hijab-active');
+                    }
+                });
+            }
+
+            function goTo(step) {
+                document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+                document.getElementById(`step-${step}`).classList.add('active');
+
+                for (let i = 1; i <= 3; i++) {
+                    let nav = document.getElementById(`nav-${i}`);
+                    let line = document.getElementById(`line-${i}`);
+                    if (i <= step) {
+                        nav.classList.add('active');
+                        if (line && i < step) line.classList.add('active');
+                    } else {
+                        nav.classList.remove('active');
+                        if (line) line.classList.remove('active');
+                    }
+                }
+                window.scrollTo(0, 0);
+            }
+
+            function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+            function lcm(a, b) { return (a * b) / gcd(a, b); }
+
+            function calculateEngine() {
+                let inputs = Object.keys(state).filter(k => state[k] > 0);
+                if (inputs.length === 0) {
+                    document.getElementById('report-box').innerHTML = `<div class="alert-error">Harap pilih minimal 1 ahli waris di langkah sebelumnya.</div>`;
+                    window.reportData = null;
+                    goTo(3); return;
+                }
+
+                const b = getRawValue(document.getElementById('bruto').value);
+                const j = getRawValue(document.getElementById('jenazah').value);
+                const ht = getRawValue(document.getElementById('hutang').value);
+                const w = getRawValue(document.getElementById('wasiat').value);
+
+                let preHarta = Math.max(0, b - j - ht);
+                let tirkah = preHarta - Math.min(w, preHarta / 3);
+
+                let active = [];
+                let mahjubList = [];
+
+                // Identifikasi Mahjub
+                inputs.forEach(id => {
+                    let hInfo = db.find(x => x.id === id);
+                    let blockers = hInfo.hijab.filter(b => inputs.includes(b));
+                    if (blockers.length > 0) {
+                        let bNames = blockers.map(b => db.find(x => x.id === b).name).join(', ');
+                        mahjubList.push({ id: id, label: 'Mahjub', reason: `Terhalang mutlak oleh: ${bNames}`, sahamVal: 0 });
+                    } else {
+                        active.push(id);
+                    }
+                });
+
+                // Analisis Ahli Waris
+                let hasFuruLk = (active.includes('anak_lk') ? state['anak_lk'] : 0) > 0 || (active.includes('cucu_lk') ? state['cucu_lk'] : 0) > 0;
+                let hasFuruPr = (active.includes('anak_pr') ? state['anak_pr'] : 0) > 0 || (active.includes('cucu_pr') ? state['cucu_pr'] : 0) > 0;
+                let hasFuru = hasFuruLk || hasFuruPr;
+
+                let totalSdr = 0;
+                ['sdr_k_lk', 'sdr_k_pr', 'sdr_a_lk', 'sdr_a_pr', 'sdr_i_lk', 'sdr_i_pr'].forEach(id => {
+                    if (active.includes(id)) totalSdr += state[id];
+                });
+
+                let shares = [];
+                let ashabah = [];
+
+                // === PENENTUAN FURUDH DAN ASHABAH ===
+
+                // Pasangan
+                if (active.includes('suami')) {
+                    if (hasFuru) shares.push({ id: 'suami', label: '1/4', reason: 'Karena pewaris meninggalkan keturunan', n: 1, d: 4 });
+                    else shares.push({ id: 'suami', label: '1/2', reason: 'Karena pewaris tidak memiliki keturunan', n: 1, d: 2 });
+                }
+                if (active.includes('istri')) {
+                    if (hasFuru) shares.push({ id: 'istri', label: '1/8', reason: 'Karena pewaris memiliki keturunan', n: 1, d: 8 });
+                    else shares.push({ id: 'istri', label: '1/4', reason: 'Karena pewaris tidak meninggalkan keturunan', n: 1, d: 4 });
+                }
+
+                // Gharrawain 
+                let isGharrawain = !hasFuru && active.includes('ibu') && active.includes('ayah') && (active.includes('suami') || active.includes('istri')) && active.length === 3;
+
+                // Leluhur
+                if (active.includes('ibu')) {
+                    if (isGharrawain) {
+                        let dGharrawain = active.includes('suami') ? 6 : 4;
+                        shares.push({ id: 'ibu', label: '1/3 Sisa', reason: 'Kasus Gharrawain (1/3 sisa setelah dipotong hak pasangan)', n: 1, d: dGharrawain });
+                    } else if (hasFuru || totalSdr >= 2) {
+                        shares.push({ id: 'ibu', label: '1/6', reason: 'Karena ada keturunan atau saudara lebih dari 1', n: 1, d: 6 });
+                    } else {
+                        shares.push({ id: 'ibu', label: '1/3', reason: 'Karena tidak ada keturunan dan saudara kurang dari 2', n: 1, d: 3 });
+                    }
+                }
+                if (active.includes('ayah')) {
+                    if (hasFuruLk) shares.push({ id: 'ayah', label: '1/6', reason: 'Karena ada keturunan laki-laki', n: 1, d: 6 });
+                    else if (hasFuruPr) {
+                        shares.push({ id: 'ayah', label: '1/6', reason: 'Karena ada keturunan perempuan (juga menerima sisa)', n: 1, d: 6 });
+                        ashabah.push({ id: 'ayah', reason: 'Menerima sisa harta karena tak ada keturunan laki-laki' });
+                    }
+                    else ashabah.push({ id: 'ayah', reason: 'Menjadi ashabah penuh karena pewaris tak ada keturunan' });
+                }
+                if (active.includes('nenek_ibu') || active.includes('nenek_ayah')) {
+                    shares.push({ id: active.includes('nenek_ibu') ? 'nenek_ibu' : 'nenek_ayah', label: '1/6', reason: 'Porsi mutlak Nenek karena tidak ada Ibu', n: 1, d: 6 });
+                }
+                if (active.includes('kakek')) {
+                    if (hasFuruLk) shares.push({ id: 'kakek', label: '1/6', reason: 'Pengganti posisi Ayah', n: 1, d: 6 });
+                    else if (hasFuruPr) {
+                        shares.push({ id: 'kakek', label: '1/6', reason: 'Pengganti posisi Ayah (juga menerima sisa)', n: 1, d: 6 });
+                        ashabah.push({ id: 'kakek', reason: 'Menerima sisa harta karena tak ada keturunan laki-laki' });
+                    } else ashabah.push({ id: 'kakek', reason: 'Pengganti Ayah sebagai ashabah penuh' });
+                }
+
+                // Keturunan
+                if (active.includes('anak_pr')) {
+                    if (active.includes('anak_lk')) ashabah.push({ id: 'anak_pr', reason: 'Ditarik saudara laki-lakinya (Ashabah bil Ghair)' });
+                    else if (state['anak_pr'] === 1) shares.push({ id: 'anak_pr', label: '1/2', reason: 'Karena tunggal dan tanpa saudara laki-laki', n: 1, d: 2 });
+                    else shares.push({ id: 'anak_pr', label: '2/3', reason: 'Karena berjumlah dua atau lebih', n: 2, d: 3 });
+                }
+                if (active.includes('anak_lk')) ashabah.push({ id: 'anak_lk', reason: 'Menerima seluruh sisa harta (Ashabah Binafsihi)' });
+
+                if (active.includes('cucu_pr') && !active.includes('anak_pr')) {
+                    if (active.includes('cucu_lk')) ashabah.push({ id: 'cucu_pr', reason: 'Ditarik oleh cucu laki-laki' });
+                    else if (state['cucu_pr'] === 1) shares.push({ id: 'cucu_pr', label: '1/2', reason: 'Pengganti kedudukan anak perempuan tunggal', n: 1, d: 2 });
+                    else shares.push({ id: 'cucu_pr', label: '2/3', reason: 'Pengganti kedudukan anak perempuan jamak', n: 2, d: 3 });
+                }
+                else if (active.includes('cucu_pr') && state['anak_pr'] === 1 && !active.includes('anak_lk') && !active.includes('cucu_lk')) {
+                    shares.push({ id: 'cucu_pr', label: '1/6', reason: 'Pelengkap porsi perempuan 2/3 (Takmilatus Tsulutsain)', n: 1, d: 6 });
+                }
+                if (active.includes('cucu_lk') && !active.includes('anak_lk')) ashabah.push({ id: 'cucu_lk', reason: 'Pengganti kedudukan anak laki-laki' });
+
+                // Saudara
+                if (!hasFuru && !active.includes('ayah') && !active.includes('kakek')) {
+                    let sdrIbuCount = (state['sdr_i_lk'] || 0) + (state['sdr_i_pr'] || 0);
+                    if (sdrIbuCount === 1) {
+                        if (active.includes('sdr_i_lk')) shares.push({ id: 'sdr_i_lk', label: '1/6', reason: 'Saudara seibu tunggal', n: 1, d: 6 });
+                        if (active.includes('sdr_i_pr')) shares.push({ id: 'sdr_i_pr', label: '1/6', reason: 'Saudara seibu tunggal', n: 1, d: 6 });
+                    } else if (sdrIbuCount > 1) {
+                        if (active.includes('sdr_i_lk')) shares.push({ id: 'sdr_i_lk', label: '1/3', reason: 'Bersekutu dalam 1/3 karena jamak', n: state['sdr_i_lk'] / sdrIbuCount, d: 3 });
+                        if (active.includes('sdr_i_pr')) shares.push({ id: 'sdr_i_pr', label: '1/3', reason: 'Bersekutu dalam 1/3 karena jamak', n: state['sdr_i_pr'] / sdrIbuCount, d: 3 });
+                    }
+
+                    if (active.includes('sdr_k_pr')) {
+                        if (active.includes('sdr_k_lk')) ashabah.push({ id: 'sdr_k_pr', reason: 'Ditarik oleh saudara kandung laki-laki (Ashabah Bil Ghair)' });
+                        else if (state['sdr_k_pr'] === 1) shares.push({ id: 'sdr_k_pr', label: '1/2', reason: 'Karena tunggal tanpa keturunan pewaris', n: 1, d: 2 });
+                        else shares.push({ id: 'sdr_k_pr', label: '2/3', reason: 'Karena jamak tanpa keturunan pewaris', n: 2, d: 3 });
+                    }
+                    if (active.includes('sdr_k_lk')) ashabah.push({ id: 'sdr_k_lk', reason: 'Ashabah garis menyamping terdekat' });
+                }
+                else if (hasFuruPr && !hasFuruLk && !active.includes('ayah') && !active.includes('kakek')) {
+                    if (active.includes('sdr_k_pr') && !active.includes('sdr_k_lk')) {
+                        ashabah.push({ id: 'sdr_k_pr', reason: 'Mendapat sisa karena bersama keturunan perempuan (Ashabah Ma\'al Ghair)' });
+                    }
+                }
+
+                // KPK & Aul
+                let denoms = shares.map(x => x.d);
+                let AM = denoms.length > 0 ? denoms.reduce((a, b) => lcm(a, b)) : 1;
+                let totalFurudh = 0;
+
+                shares.forEach(s => { s.sahamVal = (AM / s.d) * s.n; totalFurudh += s.sahamVal; });
+
+                if (totalFurudh > AM) AM = totalFurudh; // Aul
+
+                let sisaSaham = AM - totalFurudh;
+                let ashResults = [];
+
+                // Distribusi Sisa
+                if (sisaSaham > 0 && ashabah.length > 0) {
+                    let groupLk = ashabah.find(a => a.id.endsWith('_lk'));
+                    let groupPr = ashabah.find(a => a.id.endsWith('_pr') && !a.reason.includes('Ma\'al Ghair'));
+                    let maalGhair = ashabah.find(a => a.reason.includes('Ma\'al Ghair'));
+
+                    if (groupLk && groupPr) {
+                        let unitLk = state[groupLk.id] * 2;
+                        let unitPr = state[groupPr.id] * 1;
+                        let valPerUnit = sisaSaham / (unitLk + unitPr);
+
+                        if (state[groupLk.id] > 0) ashResults.push({ id: groupLk.id, label: 'Ashabah', reason: groupLk.reason, sahamVal: valPerUnit * unitLk });
+                        if (state[groupPr.id] > 0) ashResults.push({ id: groupPr.id, label: 'Ashabah', reason: groupPr.reason, sahamVal: valPerUnit * unitPr });
+                    } else if (groupLk) {
+                        ashResults.push({ id: groupLk.id, label: 'Ashabah', reason: groupLk.reason, sahamVal: sisaSaham });
+                    } else if (maalGhair) {
+                        ashResults.push({ id: maalGhair.id, label: 'Ashabah', reason: maalGhair.reason, sahamVal: sisaSaham });
+                    } else if (ashabah.find(a => a.id === 'ayah' || a.id === 'kakek')) {
+                        let leluhur = ashabah.find(a => a.id === 'ayah' || a.id === 'kakek');
+                        let targetS = shares.find(x => x.id === leluhur.id);
+                        if (targetS) targetS.sahamVal += sisaSaham;
+                        else ashResults.push({ id: leluhur.id, label: 'Ashabah', reason: leluhur.reason, sahamVal: sisaSaham });
+                    }
+                }
+                else if (sisaSaham <= 0 && ashabah.length > 0) {
+                    ashabah.forEach(a => {
+                        let targetS = shares.find(x => x.id === a.id);
+                        if (targetS) targetS.reason += ' (Namun tidak mendapat sisa karena harta habis)';
+                        else ashResults.push({ id: a.id, label: 'Ashabah (Rp 0)', reason: 'Harta telah habis dibagikan kepada Ashabul Furudh', sahamVal: 0 });
+                    });
+                }
+
+                // === RENDER LAPORAN HTML ===
+                let out = `
+                <div class="tirkah-box">
+                    <div class="tirkah-label">Harta Bersih (Tirkah)</div>
+                    <div class="tirkah-val">Rp ${formatRpStr(tirkah)}</div>
+                    <div class="kpk-val">KPK (Asal Masalah): ${AM}</div>
+                </div>
+            `;
+
+                let rpPerSaham = tirkah / AM;
+                let reportDataItems = []; // Untuk DOCX
+
+                const processRow = (id, label, reason, sahamVal) => {
+                    let name = db.find(x => x.id === id).name;
+                    let count = state[id];
+                    let nom = sahamVal * rpPerSaham;
+
+                    // Simpan untuk docx
+                    reportDataItems.push({
+                        name: (count > 1 ? count + ' ' : '') + name,
+                        label: label,
+                        reason: reason,
+                        nominal: nom,
+                        count: count
+                    });
+
+                    let valColorClass = nom > 0 ? 'gold' : 'red';
+                    let badgeClass = nom > 0 ? 'badge-gold' : 'badge-red';
+
+                    out += `
+                <div class="report-item">
+                    <div class="report-info">
+                        <div class="report-name">${count > 1 ? count + ' ' : ''}${name}</div>
+                        <div class="badge ${badgeClass}">${label}</div>
+                        <div class="report-reason">${reason}</div>
                     </div>
-                    <div class="text-right w-1/3">
-                        <div class="font-bold ${valColor} text-lg">Rp ${Math.floor(nom).toLocaleString()}</div>
-                        ${nomPerOrg}
+                    <div class="report-value">
+                        <div class="val-main ${valColorClass}">Rp ${formatRpStr(nom)}</div>
+                        ${count > 1 && nom > 0 ? `<div class="val-sub">(Rp ${formatRpStr(nom / count)} / org)</div>` : ''}
                     </div>
                 </div>`;
-            };
+                };
 
-            shares.forEach(s => { out += drawRow(s.id, s.label, s.reason, s.sahamVal); });
-            ashResults.forEach(a => { out += drawRow(a.id, a.label, a.reason, a.sahamVal); });
-            mahjubList.forEach(m => { out += drawRow(m.id, m.label, m.reason, m.sahamVal); });
+                shares.forEach(s => { processRow(s.id, s.label, s.reason, s.sahamVal); });
+                ashResults.forEach(a => { processRow(a.id, a.label, a.reason, a.sahamVal); });
+                mahjubList.forEach(m => { processRow(m.id, m.label, m.reason, m.sahamVal); });
 
-            document.getElementById('report-box').innerHTML = out;
-            goTo(3);
-        }
+                // Simpan Data Global
+                window.reportData = {
+                    pewaris: document.getElementById('nama_pewaris').value || 'Hamba Allah',
+                    tanggalWafat: document.getElementById('tanggal_wafat').value || '-',
+                    tirkah: tirkah,
+                    am: AM,
+                    items: reportDataItems
+                };
 
-        initUI();
-    </script>
+                document.getElementById('report-box').innerHTML = out;
+                goTo(3);
+            }
+
+            function openSkawForm() {
+                document.getElementById('skaw-form').style.display = 'block';
+                let out = `<div class="input-group"><div class="input-label">Nomor Surat</div><div class="input-wrapper"><input type="text" id="skaw_nomor" class="input-control" placeholder="123/Desa/2026"></div></div>`;
+
+                out += `<h4 style="color: var(--gold-secondary); margin: 1.5rem 0 1rem 0; font-family: var(--font-serif); font-size: 1.2rem;">Data Pejabat Setempat</h4>`;
+                out += `<div class="grid-2">
+                <div class="input-group"><div class="input-label">Nama Kades/Lurah</div><input type="text" id="skaw_kades" class="input-control" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">NIP Kades/Lurah</div><input type="text" id="skaw_nip" class="input-control" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">Jabatan</div><input type="text" id="skaw_jabatan" class="input-control" value="Kepala Desa" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">Nama Desa/Kelurahan</div><input type="text" id="skaw_desa" class="input-control" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">Kota Pembuatan Surat</div><input type="text" id="skaw_kota" class="input-control" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">Tanggal Surat</div><input type="text" id="skaw_tgl_surat" class="input-control" placeholder="1 Januari 2026" style="font-size: 1rem;"></div>
+            </div>`;
+
+                out += `<h4 style="color: var(--gold-secondary); margin: 1.5rem 0 1rem 0; font-family: var(--font-serif); font-size: 1.2rem;">Detail Almarhum/Pewaris</h4>`;
+                out += `<div class="grid-2">
+                <div class="input-group"><div class="input-label">Jenis Kelamin</div><input type="text" id="skaw_jk" class="input-control" placeholder="Laki-laki" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">Tempat/Tanggal Lahir</div><input type="text" id="skaw_ttl_p" class="input-control" placeholder="Jakarta, 1 Jan 1960" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">Agama</div><input type="text" id="skaw_agama" class="input-control" value="Islam" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">Pekerjaan</div><input type="text" id="skaw_pekerjaan" class="input-control" style="font-size: 1rem;"></div>
+                <div class="input-group" style="grid-column: span 2;"><div class="input-label">Alamat Lengkap</div><input type="text" id="skaw_alamat" class="input-control" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">Waktu Meninggal</div><input type="text" id="skaw_waktu_wafat" class="input-control" placeholder="Senin, 1 Jan 2026" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">Lokasi Meninggal</div><input type="text" id="skaw_lokasi_m" class="input-control" placeholder="RS / Rumah" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">Penyebab Kematian</div><input type="text" id="skaw_penyebab" class="input-control" placeholder="Sakit" style="font-size: 1rem;"></div>
+                <div class="input-group"><div class="input-label">Lokasi Pemakaman</div><input type="text" id="skaw_makam" class="input-control" style="font-size: 1rem;"></div>
+            </div>`;
+
+                out += `<h4 style="color: var(--gold-secondary); margin: 1.5rem 0 1rem 0; font-family: var(--font-serif); font-size: 1.2rem;">Data Detail Ahli Waris</h4>`;
+
+                window.reportData.skawItems = [];
+                window.reportData.items.forEach(item => {
+                    for (let i = 0; i < item.count; i++) {
+                        let heirName = item.count > 1 ? `${item.name.replace(/^\d+\s+/, '')} ke-${i + 1}` : item.name;
+                        let objId = `aw_${Math.random().toString(36).substr(2, 9)}`;
+                        window.reportData.skawItems.push({ id: objId, porsi: item.label, nominal: item.nominal / item.count, hubungan: item.name.replace(/^\d+\s+/, '') });
+
+                        out += `<div style="background:rgba(0,0,0,0.3); padding:1rem; border-radius:1rem; border: 1px solid var(--surface-border); margin-bottom:1rem;">
+                        <h5 style="margin-bottom:1rem; color:var(--text-main);">${heirName} <span style="font-size:0.6rem; color:var(--gold-secondary); float:right;">Porsi: ${item.label}</span></h5>
+                        <div class="grid-2">
+                            <div class="input-group" style="margin-bottom:0;"><div class="input-label">Nama Lengkap</div><input type="text" id="${objId}_nama" class="input-control" style="font-size: 1rem;"></div>
+                            <div class="input-group" style="margin-bottom:0;"><div class="input-label">Tempat/Tanggal Lahir</div><input type="text" id="${objId}_ttl" class="input-control" style="font-size: 1rem;"></div>
+                            <div class="input-group" style="grid-column: span 2; margin-bottom:0;"><div class="input-label">NIK</div><input type="text" id="${objId}_nik" class="input-control" style="font-size: 1rem;"></div>
+                        </div>
+                    </div>`;
+                    }
+                });
+
+                document.getElementById('skaw-inputs').innerHTML = out;
+                setTimeout(() => {
+                    document.getElementById('skaw-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            }
+
+            function generateDocx() {
+                if (!window.reportData) {
+                    alert("Tidak ada data laporan. Silakan hitung terlebih dahulu.");
+                    return;
+                }
+
+                // Menggunakan PizZipUtils untuk membaca file template DOCX dari folder templates/
+                PizZipUtils.getBinaryContent("templates/template.docx", function (error, content) {
+                    if (error) {
+                        alert("Gagal memuat template.docx. Pastikan file 'template.docx' sudah Anda simpan di dalam folder 'templates/'. (Catatan: Anda harus menjalankan file ini menggunakan Web Server, bukan file://)");
+                        console.error(error);
+                        return;
+                    }
+
+                    var zip = new PizZip(content);
+                    var doc;
+                    try {
+                        doc = new window.docxtemplater(zip, {
+                            paragraphLoop: true,
+                            linebreaks: true,
+                        });
+                    } catch (error) {
+                        console.error("Error creating docxtemplater:", error);
+                        return;
+                    }
+
+                    var awList = [];
+                    if (window.reportData.skawItems) {
+                        awList = window.reportData.skawItems.map((aw, index) => {
+                            return {
+                                no: index + 1,
+                                nama: document.getElementById(aw.id + '_nama').value || '-',
+                                ttl: document.getElementById(aw.id + '_ttl').value || '-',
+                                nik: document.getElementById(aw.id + '_nik').value || '-',
+                                hubungan: aw.hubungan,
+                                porsi: aw.porsi,
+                                nominal: "Rp " + formatRpStr(aw.nominal),
+                                per_orang: ""
+                            };
+                        });
+                    }
+
+                    // Siapkan data untuk dimasukkan ke template
+                    var data = {
+                        nomor_surat: document.getElementById('skaw_nomor') ? document.getElementById('skaw_nomor').value || '-' : '-',
+                        nama_kades: document.getElementById('skaw_kades') ? document.getElementById('skaw_kades').value || '-' : '-',
+                        nip_kades: document.getElementById('skaw_nip') ? document.getElementById('skaw_nip').value || '-' : '-',
+                        jabatan_kades: document.getElementById('skaw_jabatan') ? document.getElementById('skaw_jabatan').value || 'Kepala Desa' : '-',
+                        desa_kelurahan: document.getElementById('skaw_desa') ? document.getElementById('skaw_desa').value || '-' : '-',
+                        kota_surat: document.getElementById('skaw_kota') ? document.getElementById('skaw_kota').value || '-' : '-',
+                        tanggal_surat: document.getElementById('skaw_tgl_surat') ? document.getElementById('skaw_tgl_surat').value || '-' : '-',
+
+                        pewaris: document.getElementById('nama_pewaris').value || 'Hamba Allah',
+                        jk_pewaris: document.getElementById('skaw_jk') ? document.getElementById('skaw_jk').value || '-' : '-',
+                        ttl_pewaris: document.getElementById('skaw_ttl_p') ? document.getElementById('skaw_ttl_p').value || '-' : '-',
+                        agama_pewaris: document.getElementById('skaw_agama') ? document.getElementById('skaw_agama').value || '-' : '-',
+                        pekerjaan_pewaris: document.getElementById('skaw_pekerjaan') ? document.getElementById('skaw_pekerjaan').value || '-' : '-',
+                        alamat_pewaris: document.getElementById('skaw_alamat') ? document.getElementById('skaw_alamat').value || '-' : '-',
+                        penyebab_kematian: document.getElementById('skaw_penyebab') ? document.getElementById('skaw_penyebab').value || '-' : '-',
+                        waktu_wafat: document.getElementById('skaw_waktu_wafat') ? document.getElementById('skaw_waktu_wafat').value || '-' : '-',
+                        lokasi_meninggal: document.getElementById('skaw_lokasi_m') ? document.getElementById('skaw_lokasi_m').value || '-' : '-',
+                        lokasi_pemakaman: document.getElementById('skaw_makam') ? document.getElementById('skaw_makam').value || '-' : '-',
+
+                        tirkah: "Rp " + formatRpStr(window.reportData.tirkah),
+                        am: window.reportData.am,
+                        items: awList.length > 0 ? awList : window.reportData.items.map(function (item) {
+                            return {
+                                nama: item.name,
+                                porsi: item.label,
+                                nominal: formatRpStr(item.nominal),
+                                keterangan: item.reason,
+                                per_orang: (item.count > 1 && item.nominal > 0) ? "(Rp " + formatRpStr(item.nominal / item.count) + " / org)" : "",
+                                no: "-", ttl: "-", nik: "-", hubungan: item.name
+                            };
+                        })
+                    };
+
+                    // Render dokumen dengan data
+                    try {
+                        doc.render(data);
+                    } catch (error) {
+                        console.error("Error rendering template:", error);
+                        alert("Terjadi kesalahan saat memproses tag di dalam template DOCX.");
+                        return;
+                    }
+
+                    // Generate file akhir
+                    var out = doc.getZip().generate({
+                        type: "blob",
+                        mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    });
+
+                    var namaFile = window.reportData.pewaris !== "Hamba Allah" ? window.reportData.pewaris.replace(/[^a-z0-9]/gi, '_').toLowerCase() : "faraidify";
+                    saveAs(out, "Laporan_Waris_" + namaFile + ".docx");
+                });
+            }
+
+            initUI();
+        </script>
 </body>
+
 </html>
